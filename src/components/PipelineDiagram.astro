@@ -1,0 +1,20 @@
+---
+/** Pipeline stages as a small flow diagram: a row on wide screens, a column on phones. */
+interface Props {
+  id: string;
+  steps: string[];
+}
+const { id, steps } = Astro.props;
+const captionId = `${id}-pipeline-caption`;
+---
+<figure class="case-visual">
+  <figcaption id={captionId}>Pipeline stages, run with one command</figcaption>
+  <ol class="pipeline-diagram" aria-labelledby={captionId}>
+    {steps.map((s, i) => (
+      <li>
+        <span class="step-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <span class="step-label">{s}</span>
+      </li>
+    ))}
+  </ol>
+</figure>

@@ -18,4 +18,7 @@ visual:
   kind: method-grid
   methods: [ODIN, ViM, DICE, GradNorm, DNN, MSP, Energy]
   architectures: [DenseNet, ResNet, RepVGG, BiT, ViT, Swin, DeiT]
+  groups:
+    - { label: CNNs, span: 4 }
+    - { label: Vision Transformers, span: 3 }
 ---

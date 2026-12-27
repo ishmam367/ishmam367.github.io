@@ -1,0 +1,110 @@
+---
+/**
+ * Line chart drawn at build time as inline SVG. The numbers come from the
+ * project file; the same numbers are offered as a table underneath.
+ */
+interface Series {
+  name: string;
+  points: { x: number; y: number }[];
+}
+interface Props {
+  id: string;
+  caption: string;
+  xLabel: string;
+  series: Series[];
+}
+const { id, caption, xLabel, series } = Astro.props;
+
+const W = 360;
+const H = 236;
+const m = { top: 14, right: 102, bottom: 30, left: 38 };
+const iw = W - m.left - m.right;
+const ih = H - m.top - m.bottom;
+
+const xs = series[0].points.map((p) => p.x);
+const xMin = Math.min(...xs);
+const xMax = Math.max(...xs);
+const yMaxData = Math.max(...series.flatMap((s) => s.points.map((p) => p.y)));
+const step = 5000;
+const yMax = Math.ceil(yMaxData / step) * step;
+const yTicks = Array.from({ length: yMax / step + 1 }, (_, i) => i * step);
+
+const round = (v: number) => Math.round(v * 10) / 10;
+const sx = (x: number) => round(m.left + ((x - xMin) / (xMax - xMin)) * iw);
+const sy = (y: number) => round(m.top + ih - (y / yMax) * ih);
+const fmt = (n: number) => n.toLocaleString('en-GB');
+const tickLabel = (n: number) => (n === 0 ? '0' : `${n / 1000}k`);
+
+// First series takes the project accent; the second a quieter tone.
+const styles = ['series-accent', 'series-quiet'];
+const titleId = `${id}-chart-title`;
+const descId = `${id}-chart-desc`;
+const desc = series
+  .map((s) => {
+    const a = s.points[0];
+    const b = s.points[s.points.length - 1];
+    return `${s.name}: ${fmt(a.y)} in ${a.x}, ${fmt(b.y)} in ${b.x}.`;
+  })
+  .join(' ');
+---
+<figure class="case-visual chart">
+  <figcaption id={titleId}>{caption}</figcaption>
+  <svg
+    class="line-chart"
+    viewBox={`0 0 ${W} ${H}`}
+    role="img"
+    aria-labelledby={titleId}
+    aria-describedby={descId}
+  >
+    <desc id={descId}>{desc}</desc>
+    <g class="grid">
+      {yTicks.map((t) => (
+        <g>
+          <line x1={m.left} x2={m.left + iw} y1={sy(t)} y2={sy(t)} class:list={{ baseline: t === 0 }} />
+          <text x={m.left - 8} y={sy(t)} dy="0.32em" text-anchor="end">{tickLabel(t)}</text>
+        </g>
+      ))}
+      {xs.map((x) => (
+        <text x={sx(x)} y={H - m.bottom + 18} text-anchor="middle">{`'${String(x).slice(2)}`}</text>
+      ))}
+    </g>
+    {series.map((s, i) => {
+      const d = s.points.map((p, k) => `${k === 0 ? 'M' : 'L'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ');
+      const last = s.points[s.points.length - 1];
+      const first = s.points[0];
+      return (
+        <g class={styles[i] ?? 'series-quiet'}>
+          <path d={d} />
+          {s.points.map((p) => <circle cx={sx(p.x)} cy={sy(p.y)} r="2.6" />)}
+          {/* Start value on the open side of the line: below a rising line, above a falling one */}
+          <text class="start-value" x={sx(first.x) + 4} y={last.y > first.y ? sy(first.y) + 18 : sy(first.y) - 9} text-anchor="start">{fmt(first.y)}</text>
+          <text class="end-label" x={sx(last.x) + 9} y={sy(last.y)} dy="-0.25em">{s.name}</text>
+          <text class="end-value" x={sx(last.x) + 9} y={sy(last.y)} dy="1em">{fmt(last.y)}</text>
+        </g>
+      );
+    })}
+  </svg>
+
+  <details class="chart-table">
+    <summary>Show the numbers</summary>
+    <div class="table-scroll">
+      <table class="chart-data">
+        <caption class="visually-hidden">{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{xLabel}</th>
+            {series.map((s) => <th scope="col">{s.name}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {series[0].points.map((p, i) => (
+            <tr>
+              <th scope="row">{p.x}</th>
+              {series.map((s) => <td>{fmt(s.points[i].y)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>

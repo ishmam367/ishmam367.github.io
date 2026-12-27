@@ -2,6 +2,7 @@
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import '../styles/global.css';
+import '../styles/print.css';
 import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
 import bodyFont from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import { profile } from '../data/profile';
@@ -12,6 +13,7 @@ interface Props {
 }
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.png', Astro.site);
 
 // Person structured data: public contact fields only.
 const person = {
@@ -31,11 +33,14 @@ const person = {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Lets CSS know scripts run, so the scatter plot can wait for its animation -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#1A1128" />
@@ -46,11 +51,29 @@ const person = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${profile.name}: ${profile.claim}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="author" content={profile.name} />
 
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
+    <script>
+      // Show every collapsed list in print, then put things back as they were.
+      let opened: HTMLDetailsElement[] = [];
+      window.addEventListener('beforeprint', () => {
+        opened = Array.from(document.querySelectorAll<HTMLDetailsElement>('.role details:not([open])'));
+        opened.forEach((d) => (d.open = true));
+      });
+      window.addEventListener('afterprint', () => {
+        opened.forEach((d) => (d.open = false));
+        opened = [];
+      });
+    </script>
   </body>
 </html>

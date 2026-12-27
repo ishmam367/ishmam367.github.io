@@ -9,6 +9,7 @@ import Education from '../components/Education.astro';
 import Certificates from '../components/Certificates.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
+import BackToTop from '../components/BackToTop.astro';
 import { profile } from '../data/profile';
 import { getCertificates } from '../lib/content';
 
@@ -29,4 +30,5 @@ const description = `${profile.claim} ${profile.intro}`;
     <Contact />
   </main>
   <Footer />
+  <BackToTop />
 </Base>

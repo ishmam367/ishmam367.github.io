@@ -1,0 +1,43 @@
+---
+/**
+ * Grid of detection methods against architectures. Cells stay empty unless
+ * real results are supplied in the project file (visual.results).
+ */
+interface Props {
+  id: string;
+  methods: string[];
+  architectures: string[];
+  groups?: { label: string; span: number }[];
+  results?: Record<string, Record<string, string>>;
+}
+const { id, methods, architectures, groups, results } = Astro.props;
+const captionId = `${id}-grid-caption`;
+const hasResults = !!results && Object.keys(results).length > 0;
+---
+<figure class="case-visual">
+  <figcaption id={captionId}>Detection methods and architectures compared in the shared evaluation pipeline</figcaption>
+  <div class="table-scroll" role="region" aria-labelledby={captionId} tabindex="0">
+    <table class:list={['method-grid', { 'has-results': hasResults }]} aria-labelledby={captionId}>
+      <thead>
+        {groups && groups.length > 0 && (
+          <tr class="group-row">
+            <td></td>
+            {groups.map((g) => <th scope="colgroup" colspan={g.span}>{g.label}</th>)}
+          </tr>
+        )}
+        <tr>
+          <th scope="col">Method</th>
+          {architectures.map((a) => <th scope="col">{a}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {methods.map((m) => (
+          <tr>
+            <th scope="row">{m}</th>
+            {architectures.map((a) => <td>{results?.[m]?.[a] ?? ''}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</figure>

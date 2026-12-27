@@ -338,6 +338,90 @@ main > .hero {
   padding-block: clamp(3rem, 8vw, 6.5rem) clamp(3.5rem, 8vw, 6rem);
 }
 
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'text' 'numbers' 'plot';
+}
+
+.hero-text {
+  grid-area: text;
+}
+
+.hero-numbers {
+  grid-area: numbers;
+}
+
+.hero-plot {
+  grid-area: plot;
+  /* Phones: a short band under the numbers, never behind or above the text */
+  height: 9.5rem;
+  margin-top: 2rem;
+  pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-areas: 'text plot' 'numbers numbers';
+    column-gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+
+  .hero-plot {
+    height: auto;
+    aspect-ratio: 400 / 320;
+    margin-top: 0;
+  }
+}
+
+.scatter {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* With JS, keep the plot invisible until its first animation frame is set */
+.js .scatter:not(.is-ready) {
+  visibility: hidden;
+}
+
+.scatter-axes line {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.scatter-points circle {
+  fill-opacity: 0.78;
+}
+
+.scatter .c0 { fill: var(--teal); }
+.scatter .c1 { fill: var(--blue); }
+.scatter .c2 { fill: var(--green); }
+.scatter .c3 { fill: var(--muted); }
+
+.scatter .outlier {
+  fill: var(--yellow);
+  fill-opacity: 1;
+}
+
+.outlier-ring {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 1;
+  stroke-opacity: 0.55;
+  transition: opacity 400ms ease;
+}
+
+.scatter.is-animating .outlier-ring {
+  opacity: 0;
+}
+
+.print-contact {
+  display: none;
+}
+
 .hero-name {
   color: var(--muted);
   font-size: var(--size-small);
@@ -446,6 +530,8 @@ main > .hero {
 }
 
 .table-scroll {
+  /* position: relative keeps absolutely positioned screen-reader text inside the scroll box */
+  position: relative;
   overflow-x: auto;
   max-width: 100%;
 }
@@ -684,13 +770,51 @@ details > summary {
   content: ' →';
 }
 
+.method-grid {
+  border-collapse: separate;
+  border-spacing: 3px;
+}
+
 .method-grid th,
 .method-grid td {
-  padding: 0.4rem 0.6rem;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+}
+
+.method-grid thead th {
+  background: none;
+  font-size: var(--size-xs);
+  font-weight: 600;
+  text-align: center;
+  color: var(--muted);
+}
+
+.method-grid thead th:first-child {
+  text-align: left;
+}
+
+.method-grid .group-row th {
+  color: var(--text);
+  border-bottom: 1px solid var(--accent);
+  padding-bottom: 0.25rem;
+}
+
+.method-grid tbody th {
+  font-weight: 600;
+  font-size: var(--size-xs);
+  padding-left: 0;
 }
 
 .method-grid tbody td {
-  min-width: 3.25rem;
+  min-width: 3.6rem;
+  height: 1.9rem;
+  background: var(--panel);
+  border-radius: 2px;
+  text-align: center;
+}
+
+.method-grid.has-results tbody td {
+  font-variant-numeric: tabular-nums;
 }
 
 .chart-data td {
@@ -701,18 +825,148 @@ details > summary {
   text-align: right;
 }
 
-.pipeline {
-  padding-left: 1.25rem;
+.pipeline-diagram {
+  --node-gap: 1.25rem;
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--node-gap);
 }
 
-.pipeline + figcaption {
-  margin-top: 0.75rem;
-  margin-bottom: 0;
+.pipeline-diagram li {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font-size: var(--size-small);
+  line-height: 1.3;
 }
 
-.pipeline li::marker {
+.step-no {
   color: var(--accent);
+  font-family: var(--font-display);
   font-variant-numeric: tabular-nums;
+  font-size: var(--size-xs);
+  font-weight: 650;
+}
+
+/* Connectors: downward on phones */
+.pipeline-diagram li + li::before {
+  content: '';
+  position: absolute;
+  left: 1.4rem;
+  top: calc(-1 * var(--node-gap) - 1px);
+  height: var(--node-gap);
+  border-left: 1px solid var(--accent);
+}
+
+.pipeline-diagram li + li::after {
+  content: '';
+  position: absolute;
+  left: calc(1.4rem - 3px);
+  top: -6px;
+  border: 3.5px solid transparent;
+  border-top: 4px solid var(--accent);
+}
+
+@media (min-width: 40rem) {
+  .pipeline-diagram {
+    --node-gap: 0.9rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .pipeline-diagram li {
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.7rem 0.65rem;
+    font-size: var(--size-xs);
+    min-height: 4.75rem;
+  }
+
+  /* Connectors: sideways on wider screens */
+  .pipeline-diagram li + li::before {
+    left: calc(-1 * var(--node-gap) - 1px);
+    top: 50%;
+    width: var(--node-gap);
+    height: 0;
+    border-left: 0;
+    border-top: 1px solid var(--accent);
+  }
+
+  .pipeline-diagram li + li::after {
+    left: -6px;
+    top: calc(50% - 3.5px);
+    border: 3.5px solid transparent;
+    border-left: 4px solid var(--accent);
+  }
+}
+
+/* Line chart */
+.line-chart {
+  display: block;
+  width: 100%;
+  max-width: 27rem;
+  height: auto;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  overflow: visible;
+}
+
+.line-chart .grid line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.line-chart .grid line.baseline {
+  stroke: var(--line-strong);
+}
+
+.line-chart .grid text {
+  fill: var(--muted);
+  font-size: 13.5px;
+}
+
+.line-chart path {
+  fill: none;
+  stroke-width: 2.25;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.line-chart .series-accent path { stroke: var(--accent); }
+.line-chart .series-accent circle { fill: var(--accent); }
+.line-chart .series-accent text { fill: var(--accent); }
+.line-chart .series-quiet path { stroke: var(--muted); stroke-dasharray: 5 4; }
+.line-chart .series-quiet circle { fill: var(--muted); }
+.line-chart .series-quiet text { fill: var(--muted); }
+
+.line-chart .end-label {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.line-chart .end-value,
+.line-chart .start-value {
+  font-size: 13.5px;
+}
+
+.chart-table {
+  margin-top: 1rem;
+}
+
+.chart-table summary {
+  display: inline-block;
+  color: var(--teal);
+  font-size: var(--size-small);
+  font-weight: 600;
+  padding-block: 0.3rem;
+}
+
+.chart-table[open] summary {
+  margin-bottom: 0.75rem;
 }
 
 figcaption {
@@ -771,15 +1025,6 @@ figcaption {
   font-size: var(--size-xs);
 }
 
-.skill-matrix thead th a {
-  color: var(--text);
-  text-decoration: none;
-}
-
-.skill-matrix thead th a:hover {
-  text-decoration: underline;
-}
-
 .skill-matrix th[scope='row'] {
   font-weight: 500;
   white-space: nowrap;
@@ -809,6 +1054,91 @@ figcaption {
 
 .skill-matrix .kind-divider {
   border-left: 1px solid var(--line-strong);
+}
+
+.skill-matrix .group-row th,
+.skill-matrix .group-row td {
+  background: none;
+  border-bottom: 0;
+  padding-bottom: 0.2rem;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: var(--size-xs);
+  text-align: left;
+}
+
+.skill-matrix .group-row td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--ground);
+}
+
+.skill-matrix thead button {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.25rem;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text);
+  font: inherit;
+  border-radius: 2px;
+  border-bottom: 2px solid transparent;
+}
+
+.skill-matrix thead button:hover {
+  border-bottom-color: var(--muted);
+}
+
+.skill-matrix thead button:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 0;
+}
+
+.skill-matrix thead button[aria-pressed='true'] {
+  border-bottom-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.skill-matrix thead th:not(:first-child) {
+  padding: 0 0.15rem;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--text);
+  vertical-align: middle;
+}
+
+.skill-matrix .is-active-col {
+  background: rgb(244 222 78 / 0.07);
+}
+
+.skill-matrix thead th.is-active-col {
+  background: var(--panel);
+}
+
+.skill-matrix.is-filtered tbody tr:not(.is-match) {
+  opacity: 0.4;
+}
+
+.skill-matrix.is-filtered tbody tr.is-match th {
+  color: var(--yellow);
+}
+
+.skill-matrix.is-filtered tbody tr.is-match .is-active-col .dot {
+  background: var(--yellow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skill-matrix tbody tr {
+    transition: opacity 150ms ease;
+  }
 }
 
 /* ---------- Education ---------- */
@@ -938,4 +1268,43 @@ figcaption {
 
 .site-footer a:hover {
   color: var(--text);
+}
+
+/* ---------- Back to top ---------- */
+
+.to-top {
+  position: fixed;
+  right: var(--gutter);
+  bottom: 1.25rem;
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.95rem;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font-size: var(--size-small);
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 150ms ease, visibility 150ms;
+}
+
+.to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.to-top:hover {
+  border-color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .to-top {
+    transition: none;
+  }
 }

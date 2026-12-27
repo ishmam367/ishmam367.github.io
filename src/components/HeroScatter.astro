@@ -1,0 +1,73 @@
+---
+import { scatterPoints, WIDTH, HEIGHT, PAD, r1 } from '../lib/scatter';
+
+// The static SVG holds the final state, so the plot is complete without
+// JavaScript and with reduced motion. The script only animates it once.
+const points = scatterPoints();
+const clusterClass = ['c0', 'c1', 'c2', 'c3'];
+const outlier = points.find((p) => p.cluster === -1)!;
+---
+<div class="hero-plot" aria-hidden="true">
+  <svg
+    class="scatter"
+    viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+    preserveAspectRatio="xMinYMid meet"
+    focusable="false"
+    data-scatter
+  >
+    <g class="scatter-axes">
+      <line x1={PAD / 2} y1={HEIGHT - PAD / 2} x2={WIDTH - PAD / 2} y2={HEIGHT - PAD / 2} />
+      <line x1={PAD / 2} y1={PAD / 2} x2={PAD / 2} y2={HEIGHT - PAD / 2} />
+    </g>
+    <g class="scatter-points">
+      {points.map((p) =>
+        p.cluster === -1 ? (
+          <circle class="outlier" cx={r1(p.x)} cy={r1(p.y)} r="4.5" />
+        ) : (
+          <circle class={clusterClass[p.cluster]} cx={r1(p.x)} cy={r1(p.y)} r="2.6" />
+        ),
+      )}
+    </g>
+    <circle class="outlier-ring" cx={outlier.x} cy={outlier.y} r="10" />
+  </svg>
+</div>
+
+<script>
+  import { scatterPoints } from '../lib/scatter';
+
+  const svg = document.querySelector<SVGSVGElement>('[data-scatter]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (svg) {
+    const circles = Array.from(svg.querySelectorAll<SVGCircleElement>('.scatter-points circle'));
+    const points = scatterPoints();
+
+    if (reduce || circles.length !== points.length) {
+      svg.classList.add('is-ready');
+    } else {
+      const DURATION = 1600; // whole animation stays under two seconds
+      const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+      const set = (t: number) => {
+        circles.forEach((c, i) => {
+          const p = points[i];
+          // Small per-point lag so the clusters gather rather than snap
+          const lag = (i % 7) * 0.025;
+          const k = ease(Math.min(1, Math.max(0, (t - lag) / (1 - 0.15))));
+          c.setAttribute('cx', (p.x0 + (p.x - p.x0) * k).toFixed(1));
+          c.setAttribute('cy', (p.y0 + (p.y - p.y0) * k).toFixed(1));
+        });
+      };
+
+      set(0);
+      svg.classList.add('is-ready', 'is-animating');
+      const start = performance.now();
+      const frame = (now: number) => {
+        const t = Math.min(1, (now - start) / DURATION);
+        set(t);
+        if (t < 1) requestAnimationFrame(frame);
+        else svg.classList.remove('is-animating');
+      };
+      requestAnimationFrame(frame);
+    }
+  }
+</script>

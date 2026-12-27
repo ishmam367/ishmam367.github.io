@@ -5,46 +5,94 @@ import { getSkillMatrix } from '../lib/content';
 const groups = (await getCollection('skills')).sort((a, b) => a.data.order - b.data.order);
 const { columns, rows } = await getSkillMatrix();
 const firstProject = columns.find((c) => c.kind === 'project')?.id;
+const roleCount = columns.filter((c) => c.kind === 'role').length;
+const projectCount = columns.length - roleCount;
 ---
 <section id="skills" aria-labelledby="skills-title">
   <h2 id="skills-title">Skills</h2>
   <div class="section-body">
+    <dl class="skill-groups">
+      {groups.map((g) => (
+        <div>
+          <dt>{g.data.group}</dt>
+          <dd>{g.data.items.join(', ')}</dd>
+        </div>
+      ))}
+    </dl>
 
-  <dl class="skill-groups">
-    {groups.map((g) => (
-      <div>
-        <dt>{g.data.group}</dt>
-        <dd>{g.data.items.join(', ')}</dd>
-      </div>
-    ))}
-  </dl>
-
-  <h3 id="matrix-title">Where I used them</h3>
-  <div class="table-scroll" role="region" aria-labelledby="matrix-title" tabindex="0">
-    <table class="skill-matrix">
-      <thead>
-        <tr>
-          <th scope="col">Tool</th>
-          {columns.map((c) => (
-            <th scope="col" data-col={c.id} data-kind={c.kind} class:list={{ 'kind-divider': c.id === firstProject }}>
-              <a href={`#${c.id}`}>{c.label}</a>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((tool) => (
-          <tr>
-            <th scope="row">{tool}</th>
-            {columns.map((c) =>
-              c.tools.has(tool)
-                ? <td data-col={c.id} class:list={{ 'kind-divider': c.id === firstProject }}><span aria-hidden="true">●</span><span class="visually-hidden">Used</span></td>
-                : <td data-col={c.id} class:list={{ 'kind-divider': c.id === firstProject }}></td>,
-            )}
+    <h3 id="matrix-title">Where I used them</h3>
+    <p class="matrix-note" data-matrix-note hidden>Select a role or project to highlight the tools used there.</p>
+    <p class="visually-hidden" aria-live="polite" data-matrix-status></p>
+    <div class="table-scroll matrix-scroll" role="region" aria-labelledby="matrix-title" tabindex="0">
+      <table class="skill-matrix" data-matrix>
+        <thead>
+          <tr class="group-row">
+            <td></td>
+            <th scope="colgroup" colspan={roleCount}>Work</th>
+            <th scope="colgroup" colspan={projectCount} class="kind-divider">Projects</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+          <tr>
+            <th scope="col">Tool</th>
+            {columns.map((c) => (
+              <th scope="col" data-col={c.id} class:list={{ 'kind-divider': c.id === firstProject }}>
+                <button type="button" aria-pressed="false" data-col-button={c.id} data-count={c.tools.size}>
+                  {c.label}
+                </button>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((tool) => (
+            <tr data-tools={columns.filter((c) => c.tools.has(tool)).map((c) => c.id).join(' ')}>
+              <th scope="row">{tool}</th>
+              {columns.map((c) => (
+                <td data-col={c.id} class:list={{ 'kind-divider': c.id === firstProject }}>
+                  {c.tools.has(tool) && <><span class="dot" aria-hidden="true"></span><span class="visually-hidden">Used</span></>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   </div>
-  </div>
+
+  <script>
+    // Clicking (or pressing Enter/Space on) a column header highlights the tools
+    // used in that role or project. Clicking it again clears the highlight.
+    const table = document.querySelector<HTMLTableElement>('[data-matrix]');
+    const note = document.querySelector<HTMLElement>('[data-matrix-note]');
+    const status = document.querySelector<HTMLElement>('[data-matrix-status]');
+  
+    if (table) {
+      note?.removeAttribute('hidden');
+      const buttons = Array.from(table.querySelectorAll<HTMLButtonElement>('[data-col-button]'));
+      const rows = Array.from(table.querySelectorAll<HTMLTableRowElement>('tbody tr'));
+      const cells = Array.from(table.querySelectorAll<HTMLElement>('[data-col]'));
+      let active: string | null = null;
+  
+      const apply = (id: string | null) => {
+        active = id;
+        table.classList.toggle('is-filtered', id !== null);
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.colButton === id)));
+        cells.forEach((c) => c.classList.toggle('is-active-col', id !== null && c.dataset.col === id));
+        rows.forEach((r) => {
+          const used = id !== null && (r.dataset.tools ?? '').split(' ').includes(id);
+          r.classList.toggle('is-match', used);
+        });
+        if (status) {
+          const b = buttons.find((x) => x.dataset.colButton === id);
+          status.textContent = b ? `${b.dataset.count} tools highlighted for ${b.textContent?.trim()}` : 'Highlight cleared';
+        }
+      };
+  
+      buttons.forEach((b) =>
+        b.addEventListener('click', () => apply(active === b.dataset.colButton ? null : b.dataset.colButton ?? null)),
+      );
+      table.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && active) apply(null);
+      });
+    }
+  </script>
 </section>

@@ -12,7 +12,7 @@ const publications = (await getCollection('publications')).sort((a, b) => b.data
     <article class="degree">
       <h3>{e.data.degree}</h3>
       <p class="degree-meta">
-        {e.data.institution}{e.data.location && <>, {e.data.location}</>} · <span class="nowrap">{e.data.start} – {e.data.end}</span>
+        {e.data.institution}{e.data.location && <>, {e.data.location}</>} <span class="nowrap">· {e.data.start} – {e.data.end}</span>
       </p>
       {e.data.courses.length > 0 && <p class="courses"><span>Courses:</span> {e.data.courses.join(', ')}</p>}
     </article>

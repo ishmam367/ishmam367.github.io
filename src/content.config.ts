@@ -53,6 +53,8 @@ const projects = defineCollection({
         kind: z.literal('method-grid'),
         methods: z.array(z.string()),
         architectures: z.array(z.string()),
+        /** Optional header row grouping architectures, e.g. CNNs vs Vision Transformers. */
+        groups: z.array(z.object({ label: z.string(), span: z.number().int().positive() })).optional(),
         /** results[method][architecture] = score text. Only filled with supplied figures. */
         results: z.record(z.string(), z.record(z.string(), z.string())).optional(),
       }),

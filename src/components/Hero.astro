@@ -1,19 +1,32 @@
 ---
 import { profile } from '../data/profile';
+import HeroScatter from './HeroScatter.astro';
+
+const linkedinLabel = profile.linkedin.replace(/^https?:\/\//, '');
+const githubLabel = profile.github.replace(/^https?:\/\//, '');
 ---
 <section class="hero" aria-labelledby="hero-claim">
-  <p class="hero-name">{profile.name}</p>
-  <h1 id="hero-claim">{profile.claim}</h1>
-  <p class="hero-intro">{profile.intro}</p>
-  <p class="hero-meta">
-    {profile.location}
-    {profile.availability && <> · {profile.availability}</>}
-  </p>
-  <p class="hero-actions">
-    <a class="button button-primary" href="#experience">See my work</a>{' '}
-    {profile.cvUrl && <><a class="button" href={profile.cvUrl} download>Download CV</a>{' '}</>}
-    <a class="button" href={profile.github} rel="me">GitHub</a>
-  </p>
+  <div class="hero-text">
+    <p class="hero-name">{profile.name}</p>
+    <h1 id="hero-claim">{profile.claim}</h1>
+    <p class="hero-intro">{profile.intro}</p>
+    <p class="hero-meta">
+      {profile.location}
+      {profile.availability && <> · {profile.availability}</>}
+    </p>
+    <!-- Only in print: contact details at the top of the paper CV -->
+    <p class="print-contact">
+      {profile.email} · {linkedinLabel} · {githubLabel}
+    </p>
+    <p class="hero-actions">
+      <a class="button button-primary" href="#experience">See my work</a>{' '}
+      {profile.cvUrl && <><a class="button" href={profile.cvUrl} download>Download CV</a>{' '}</>}
+      <a class="button" href={profile.github} rel="me">GitHub</a>
+    </p>
+  </div>
+
+  <HeroScatter />
+
   <ul class="hero-numbers">
     {profile.heroNumbers.map((n) => (
       <li>
