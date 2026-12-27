@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { formatMonth } from '../lib/content';
+
+interface Props {
+  certificates: CollectionEntry<'certificates'>[];
+}
+const { certificates } = Astro.props;
+---
+{certificates.length > 0 && (
+  <section id="certificates" aria-labelledby="certificates-title">
+    <h2 id="certificates-title">Certificates</h2>
+    <ul class="certificates">
+      {certificates.map((c) => (
+        <li>
+          {c.data.image && <Image src={c.data.image} alt="" width={64} height={64} />}
+          <span class="cert-title">{c.data.url ? <a href={c.data.url}>{c.data.title}</a> : c.data.title}</span>
+          <span class="cert-meta">{c.data.issuer} · <time datetime={c.data.date}>{formatMonth(c.data.date)}</time></span>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

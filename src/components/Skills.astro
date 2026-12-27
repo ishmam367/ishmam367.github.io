@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import { getSkillMatrix } from '../lib/content';
+
+const groups = (await getCollection('skills')).sort((a, b) => a.data.order - b.data.order);
+const { columns, rows } = await getSkillMatrix();
+---
+<section id="skills" aria-labelledby="skills-title">
+  <h2 id="skills-title">Skills</h2>
+
+  <dl class="skill-groups">
+    {groups.map((g) => (
+      <div>
+        <dt>{g.data.group}</dt>
+        <dd>{g.data.items.join(', ')}</dd>
+      </div>
+    ))}
+  </dl>
+
+  <h3 id="matrix-title">Where I used them</h3>
+  <div class="table-scroll" role="region" aria-labelledby="matrix-title" tabindex="0">
+    <table class="skill-matrix">
+      <thead>
+        <tr>
+          <th scope="col">Tool</th>
+          {columns.map((c) => (
+            <th scope="col" data-col={c.id} data-kind={c.kind}>
+              <a href={`#${c.id}`}>{c.label}</a>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((tool) => (
+          <tr>
+            <th scope="row">{tool}</th>
+            {columns.map((c) =>
+              c.tools.has(tool)
+                ? <td data-col={c.id}><span aria-hidden="true">●</span><span class="visually-hidden">Used</span></td>
+                : <td data-col={c.id}></td>,
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>

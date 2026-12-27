@@ -1,0 +1,25 @@
+---
+import { profile } from '../data/profile';
+
+interface Props {
+  showCertificates: boolean;
+}
+const { showCertificates } = Astro.props;
+
+const links = [
+  { href: '#experience', label: 'Experience' },
+  { href: '#projects', label: 'Projects' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#education', label: 'Education' },
+  ...(showCertificates ? [{ href: '#certificates', label: 'Certificates' }] : []),
+  { href: '#contact', label: 'Contact' },
+];
+---
+<header class="site-header">
+  <a class="site-name" href="#top">{profile.name}</a>
+  <nav aria-label="Main">
+    <ul>
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+</header>

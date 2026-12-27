@@ -1,0 +1,3 @@
+group: Machine learning
+order: 2
+items: [PyTorch, TensorFlow, Keras, scikit-learn, Hugging Face, OpenCV, pandas, NumPy]

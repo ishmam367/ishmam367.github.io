@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Experience from '../components/Experience.astro';
+import Projects from '../components/Projects.astro';
+import Skills from '../components/Skills.astro';
+import Education from '../components/Education.astro';
+import Certificates from '../components/Certificates.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import { profile } from '../data/profile';
+import { getCertificates } from '../lib/content';
+
+const certificates = await getCertificates();
+const title = `${profile.name} · CV`;
+const description = `${profile.claim} ${profile.intro}`;
+---
+<Base title={title} description={description}>
+  <div id="top"></div>
+  <Header showCertificates={certificates.length > 0} />
+  <main>
+    <Hero />
+    <Experience />
+    <Projects />
+    <Skills />
+    <Education />
+    <Certificates certificates={certificates} />
+    <Contact />
+  </main>
+  <Footer />
+</Base>

@@ -1,0 +1,90 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatRange } from '../lib/content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project } = Astro.props;
+const d = project.data;
+const v = d.visual;
+const numbers = d.bestResult ? [...d.keyNumbers, d.bestResult] : d.keyNumbers;
+---
+<article class="case-study" id={project.id} data-accent={d.accent} aria-labelledby={`${project.id}-title`}>
+  <header>
+    <p class="case-topic">{d.topic} · {formatRange(d.start, d.end)}</p>
+    <h3 id={`${project.id}-title`}>{d.title}</h3>
+  </header>
+
+  <p class="case-question">{d.question}</p>
+
+  <ul class="key-numbers">
+    {numbers.map((k) => <li><span class="number">{k.value}</span> <span class="caption">{k.label}</span></li>)}
+  </ul>
+
+  <figure class="case-visual">
+    {v.kind === 'method-grid' && (
+      <>
+        <div class="table-scroll">
+          <table class="method-grid">
+            <caption>Detection methods and architectures in the shared evaluation pipeline</caption>
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                {v.architectures.map((a) => <th scope="col">{a}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {v.methods.map((m) => (
+                <tr>
+                  <th scope="row">{m}</th>
+                  {v.architectures.map((a) => <td>{v.results?.[m]?.[a] ?? ''}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )}
+    {v.kind === 'line-chart' && (
+      <>
+        <div class="table-scroll">
+          <table class="chart-data">
+            <caption>{v.caption}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{v.xLabel}</th>
+                {v.series.map((s) => <th scope="col">{s.name}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {v.series[0].points.map((p, i) => (
+                <tr>
+                  <th scope="row">{p.x}</th>
+                  {v.series.map((s) => <td>{s.points[i].y.toLocaleString('en-GB')}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )}
+    {v.kind === 'pipeline' && (
+      <>
+        <ol class="pipeline">
+          {v.steps.map((s) => <li>{s}</li>)}
+        </ol>
+        <figcaption>Pipeline stages, run with one command</figcaption>
+      </>
+    )}
+  </figure>
+
+  <h4>What I did</h4>
+  <p>{d.did}</p>
+
+  <h4>What came out</h4>
+  <p>{d.outcome}</p>
+
+  <p class="tools"><span class="visually-hidden">Tools: </span>{d.tools.join(' · ')}</p>
+  {d.repo && <p class="case-link"><a href={d.repo}>Code on GitHub</a></p>}
+</article>
