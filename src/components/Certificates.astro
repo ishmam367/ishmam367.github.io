@@ -11,6 +11,7 @@ const { certificates } = Astro.props;
 {certificates.length > 0 && (
   <section id="certificates" aria-labelledby="certificates-title">
     <h2 id="certificates-title">Certificates</h2>
+  <div class="section-body">
     <ul class="certificates">
       {certificates.map((c) => (
         <li>
@@ -20,5 +21,6 @@ const { certificates } = Astro.props;
         </li>
       ))}
     </ul>
+  </div>
   </section>
 )}

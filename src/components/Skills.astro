@@ -4,9 +4,11 @@ import { getSkillMatrix } from '../lib/content';
 
 const groups = (await getCollection('skills')).sort((a, b) => a.data.order - b.data.order);
 const { columns, rows } = await getSkillMatrix();
+const firstProject = columns.find((c) => c.kind === 'project')?.id;
 ---
 <section id="skills" aria-labelledby="skills-title">
   <h2 id="skills-title">Skills</h2>
+  <div class="section-body">
 
   <dl class="skill-groups">
     {groups.map((g) => (
@@ -24,7 +26,7 @@ const { columns, rows } = await getSkillMatrix();
         <tr>
           <th scope="col">Tool</th>
           {columns.map((c) => (
-            <th scope="col" data-col={c.id} data-kind={c.kind}>
+            <th scope="col" data-col={c.id} data-kind={c.kind} class:list={{ 'kind-divider': c.id === firstProject }}>
               <a href={`#${c.id}`}>{c.label}</a>
             </th>
           ))}
@@ -36,12 +38,13 @@ const { columns, rows } = await getSkillMatrix();
             <th scope="row">{tool}</th>
             {columns.map((c) =>
               c.tools.has(tool)
-                ? <td data-col={c.id}><span aria-hidden="true">●</span><span class="visually-hidden">Used</span></td>
-                : <td data-col={c.id}></td>,
+                ? <td data-col={c.id} class:list={{ 'kind-divider': c.id === firstProject }}><span aria-hidden="true">●</span><span class="visually-hidden">Used</span></td>
+                : <td data-col={c.id} class:list={{ 'kind-divider': c.id === firstProject }}></td>,
             )}
           </tr>
         ))}
       </tbody>
     </table>
+  </div>
   </div>
 </section>

@@ -3,9 +3,11 @@ import { profile } from '../data/profile';
 ---
 <section id="contact" aria-labelledby="contact-title">
   <h2 id="contact-title">Contact</h2>
+  <div class="section-body">
+  <a class="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
   <ul class="contact-links">
-    <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
     <li><a href={profile.linkedin} rel="me">LinkedIn</a></li>
     <li><a href={profile.github} rel="me">GitHub</a></li>
   </ul>
+  </div>
 </section>

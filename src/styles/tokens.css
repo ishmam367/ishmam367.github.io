@@ -1,0 +1,31 @@
+:root {
+  /* Palette (viridis-derived) */
+  --ground: #1a1128;
+  --panel: #251938;
+  --text: #eeeaf3;
+  --muted: #b5aac6;
+  --yellow: #f4de4e;
+  --teal: #3fbfb1;
+  --green: #7ad151;
+  --blue: #7c9be0;
+  /* Hairlines: muted mixed into the ground, decorative only */
+  --line: #3b2e51;
+  --line-strong: #54466b;
+
+  /* Type */
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif;
+  --size-body: 1.09375rem; /* 17.5px */
+  --size-small: 0.9375rem; /* 15px */
+  --size-xs: 0.875rem;
+  --leading: 1.6;
+
+  /* Layout */
+  --col: 46rem; /* reading column */
+  --wide: 70rem; /* hero and header */
+  --measure: 68ch; /* max line length for prose */
+  --gutter: clamp(1.25rem, 5vw, 2.5rem);
+  --section-space: clamp(4rem, 9vw, 7rem);
+  --header-h: 3.75rem;
+  --radius: 4px;
+}

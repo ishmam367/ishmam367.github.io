@@ -5,19 +5,22 @@ import { getRoles, formatMonth } from '../lib/content';
 const roles = await getRoles();
 const rendered = await Promise.all(roles.map(async (r) => ({ role: r, Content: (await render(r)).Content })));
 ---
-<section id="experience" aria-labelledby="experience-title">
+<section id="experience" class="band" aria-labelledby="experience-title">
   <h2 id="experience-title">Experience</h2>
+  <div class="section-body">
   <ol class="timeline">
     {rendered.map(({ role, Content }) => {
       const d = role.data;
       return (
         <li class="role" id={role.id}>
-          <h3 class="role-employer">{d.employer}</h3>
-          <p class="role-title">{d.title}</p>
-          <p class="role-meta">
+          <div class="role-head">
+            <h3 class="role-employer">{d.employer}</h3>
+            <p class="role-meta">
             <time datetime={d.start}>{formatMonth(d.start)}</time> – {d.end === 'present' ? 'present' : <time datetime={d.end}>{formatMonth(d.end)}</time>}
-            {d.location && <> · {d.location}</>}
-          </p>
+              {d.location && <> · {d.location}</>}
+            </p>
+          </div>
+          <p class="role-title">{d.title}</p>
           <p class="role-summary">{d.summary}</p>
           {d.keyNumbers.length > 0 && (
             <ul class="key-numbers">
@@ -33,4 +36,5 @@ const rendered = await Promise.all(roles.map(async (r) => ({ role: r, Content: (
       );
     })}
   </ol>
+  </div>
 </section>

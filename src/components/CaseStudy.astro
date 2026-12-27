@@ -25,9 +25,9 @@ const numbers = d.bestResult ? [...d.keyNumbers, d.bestResult] : d.keyNumbers;
   <figure class="case-visual">
     {v.kind === 'method-grid' && (
       <>
-        <div class="table-scroll">
-          <table class="method-grid">
-            <caption>Detection methods and architectures in the shared evaluation pipeline</caption>
+        <figcaption id={`${project.id}-visual`}>Detection methods and architectures in the shared evaluation pipeline</figcaption>
+        <div class="table-scroll" role="region" aria-labelledby={`${project.id}-visual`} tabindex="0">
+          <table class="method-grid" aria-labelledby={`${project.id}-visual`}>
             <thead>
               <tr>
                 <th scope="col">Method</th>
@@ -48,9 +48,9 @@ const numbers = d.bestResult ? [...d.keyNumbers, d.bestResult] : d.keyNumbers;
     )}
     {v.kind === 'line-chart' && (
       <>
-        <div class="table-scroll">
-          <table class="chart-data">
-            <caption>{v.caption}</caption>
+        <figcaption id={`${project.id}-visual`}>{v.caption}</figcaption>
+        <div class="table-scroll" role="region" aria-labelledby={`${project.id}-visual`} tabindex="0">
+          <table class="chart-data" aria-labelledby={`${project.id}-visual`}>
             <thead>
               <tr>
                 <th scope="col">{v.xLabel}</th>

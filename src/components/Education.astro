@@ -1,18 +1,20 @@
 ---
 import { getCollection } from 'astro:content';
+import { profile } from '../data/profile';
 
 const education = (await getCollection('education')).sort((a, b) => b.data.start - a.data.start);
 const publications = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year);
 ---
-<section id="education" aria-labelledby="education-title">
+<section id="education" class="band" aria-labelledby="education-title">
   <h2 id="education-title">Education</h2>
+  <div class="section-body">
   {education.map((e) => (
     <article class="degree">
       <h3>{e.data.degree}</h3>
       <p class="degree-meta">
-        {e.data.institution}{e.data.location && <>, {e.data.location}</>} · {e.data.start} – {e.data.end}
+        {e.data.institution}{e.data.location && <>, {e.data.location}</>} · <span class="nowrap">{e.data.start} – {e.data.end}</span>
       </p>
-      {e.data.courses.length > 0 && <p class="courses">Courses: {e.data.courses.join(', ')}</p>}
+      {e.data.courses.length > 0 && <p class="courses"><span>Courses:</span> {e.data.courses.join(', ')}</p>}
     </article>
   ))}
 
@@ -20,9 +22,11 @@ const publications = (await getCollection('publications')).sort((a, b) => b.data
   {publications.map((p) => (
     <p class="publication">
       {p.data.url ? <a href={p.data.url}>“{p.data.title}”</a> : <>“{p.data.title}”</>}
-      {p.data.venue && <>, <cite>{p.data.venue}</cite></>}, {p.data.year}.
-      <br />
-      {p.data.authors.join(', ')}
+      {p.data.venue && <>, <cite>{p.data.venue}</cite></>}, {p.data.year}
+    </p>
+    <p class="publication-authors">
+      {p.data.authors.map((a, i) => <>{i > 0 && ', '}{a === profile.name ? <strong>{a}</strong> : a}</>)}
     </p>
   ))}
+  </div>
 </section>

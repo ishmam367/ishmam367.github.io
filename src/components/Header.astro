@@ -17,9 +17,40 @@ const links = [
 ---
 <header class="site-header">
   <a class="site-name" href="#top">{profile.name}</a>
-  <nav aria-label="Main">
-    <ul>
+
+  <nav class="nav-desktop" aria-label="Main">
+    <ul class="nav-list">
       {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
     </ul>
   </nav>
+
+  <!-- Phone menu: <details> opens and closes without JavaScript -->
+  <details class="menu" data-menu>
+    <summary><span class="menu-icon" aria-hidden="true"></span>Menu</summary>
+    <nav aria-label="Main">
+      <ul class="nav-list">
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+  </details>
 </header>
+
+<script>
+  // Close the phone menu after a jump, on Escape, or on a click outside it.
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+  if (menu) {
+    const close = () => menu.removeAttribute('open');
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) {
+        close();
+        menu.querySelector('summary')?.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) close();
+    });
+  }
+</script>
